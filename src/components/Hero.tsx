@@ -1,114 +1,64 @@
-import { useState, useEffect } from "react";
-import { motion, useScroll, useTransform } from "motion/react";
-import gsap from "gsap";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDownRight } from "lucide-react";
 
 export default function Hero() {
-  const [roleIndex, setRoleIndex] = useState(0);
-  const roles = ["No-code Designer", "Product Designer", "AI Strategist", "Brand Architect"];
-
-  const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 1000], [0, -150]);
-
-  useEffect(() => {
-    // Role cycling
-    const roleInterval = setInterval(() => {
-      setRoleIndex((prev) => (prev + 1) % roles.length);
-    }, 2000);
-
-    return () => clearInterval(roleInterval);
-  }, []);
-
   return (
-    <section className="relative h-screen w-full overflow-hidden flex items-center justify-center">
-      {/* Background Image */}
-      <motion.div 
-        initial={{ opacity: 0, scale: 1.05 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.5, ease: "easeOut" }}
-        className="absolute inset-0 z-0 overflow-hidden"
-      >
-        <motion.div 
-          className="absolute -top-[10vh] md:-top-[25vh] -left-[5vw] md:-left-[10vw] w-[110vw] md:w-[120vw] h-[120vh] md:h-[150vh]" 
-          style={{ y }}
-        >
-          <img
-            src="/hero-bg.png"
-            alt="Edwin Alex in Classroom"
-            className="w-full h-full object-cover object-[center_15%] md:object-[center_20%] outline outline-1 outline-black/10 -outline-offset-1 dark:outline-white/10"
-          />
-        </motion.div>
-        <div className="absolute inset-0 bg-black/65" />
-        <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-bg to-transparent" />
-      </motion.div>
+    <section
+      id="top"
+      className="pt-28 pb-16 md:pt-32 md:pb-24 min-h-[calc(100svh-16px)] flex items-center"
+    >
+      <div className="max-w-[1200px] w-full mx-auto px-6 md:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-5">
+            <h1 className="hero-reveal text-[2.5rem] sm:text-5xl lg:text-[3.375rem] font-semibold tracking-[-0.035em] leading-[1.03] text-[var(--ink)] text-balance">
+              Edwin Alex designs websites and digital products.
+            </h1>
 
-      {/* Hero Content */}
-      <div className="relative z-10 text-center px-4 max-w-4xl">
-        <motion.div 
-          initial={{ opacity: 0, y: 8, filter: "blur(5px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ duration: 0.8, delay: 0 }}
-          className="text-xs text-muted uppercase tracking-[0.3em] mb-8"
-        >
-          ESTABLISHED IN DUBAI
-        </motion.div>
-        
-        <motion.h1 
-          initial={{ opacity: 0, y: 8, filter: "blur(5px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ duration: 0.8, delay: 0.1 }}
-          className="text-6xl md:text-8xl lg:text-9xl font-display italic leading-[0.9] tracking-tight text-text-primary mb-6 text-balance"
-        >
-          Edwin Alex
-        </motion.h1>
+            <p className="hero-reveal-delay-1 mt-5 text-base md:text-[1.0625rem] text-[var(--ink-muted)] leading-[1.6] max-w-[42ch]">
+              Product designer and Framer builder in Dubai. Recent work across
+              transit booking, apparel, music, and commercial print.
+            </p>
 
-        <motion.div 
-          initial={{ opacity: 0, y: 8, filter: "blur(5px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="text-lg md:text-2xl text-text-primary/90 mb-6 text-balance"
-        >
-          A <span key={roleIndex} className="font-display italic text-text-primary animate-role-fade-in inline-block">
-            {roles[roleIndex]}
-          </span> based in Dubai, UAE.
-        </motion.div>
+            <div className="hero-reveal-delay-2 mt-8 flex flex-wrap items-center gap-3">
+              <a
+                href="#work"
+                className="min-h-[44px] px-5 rounded-[6px] bg-[var(--accent)] text-[var(--on-accent)] text-[15px] font-medium inline-flex items-center gap-2 hover:brightness-105 btn-press"
+              >
+                <span>See the work</span>
+                <ArrowDownRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+              </a>
 
-        <motion.p 
-          initial={{ opacity: 0, y: 8, filter: "blur(5px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="text-sm md:text-base text-muted max-w-md mx-auto mb-12 text-balance"
-        >
-          Designing seamless digital interactions by focusing on the unique nuances which bring systems to life.
-        </motion.p>
-
-        <motion.div 
-          initial={{ opacity: 0, y: 8, filter: "blur(5px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="flex flex-wrap justify-center gap-4"
-        >
-          <button className="group relative rounded-full text-sm px-7 py-3.5 bg-text-primary text-bg transition-all hover:scale-105 hover:bg-bg hover:text-text-primary overflow-hidden">
-            <span className="relative z-10">See Works</span>
-            <div className="absolute inset-0 accent-gradient opacity-0 group-hover:opacity-100 transition-opacity -z-10" style={{ padding: '2px' }}>
-              <div className="w-full h-full bg-bg rounded-full" />
+              <a
+                href="mailto:hello@edwinalex.com"
+                className="min-h-[44px] px-5 rounded-[6px] border border-[var(--border-strong)] bg-transparent text-[var(--ink)] text-[15px] font-medium inline-flex items-center hover:bg-[var(--surface)] btn-press"
+              >
+                hello@edwinalex.com
+              </a>
             </div>
-          </button>
-          
-          <button className="group relative rounded-full text-sm pl-7 pr-5 py-3.5 border-2 border-stroke bg-bg text-text-primary transition-all hover:scale-105 hover:border-transparent">
-            <span className="relative z-10 flex items-center gap-2">
-              Reach out... <ArrowUpRight className="w-4 h-4" />
-            </span>
-            <div className="absolute inset-[-2px] accent-gradient opacity-0 group-hover:opacity-100 transition-opacity rounded-full -z-10" />
-          </button>
-        </motion.div>
-      </div>
 
-      {/* Scroll Indicator */}
-      <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4">
-        <span className="text-xs text-muted uppercase tracking-[0.2em]">SCROLL</span>
-        <div className="w-px h-10 bg-stroke relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-1/3 accent-gradient animate-scroll-down" />
+            <dl className="hero-reveal-delay-2 mt-10 pt-5 border-t border-[var(--border)] grid grid-cols-2 gap-4 text-[13px]">
+              <div>
+                <dt className="text-[var(--ink-subtle)]">Location</dt>
+                <dd className="mt-0.5 font-medium text-[var(--ink)]">Dubai, UAE</dd>
+              </div>
+              <div>
+                <dt className="text-[var(--ink-subtle)]">Focus</dt>
+                <dd className="mt-0.5 font-medium text-[var(--ink)]">Product UI &amp; Framer</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="lg:col-span-7 hero-reveal-delay-1">
+            <figure className="rounded-[6px] overflow-hidden border border-[var(--border)] bg-[var(--surface)]">
+              <img
+                src="/hero-bg.png"
+                alt="Edwin Alex seated at a wooden desk in warm sunlight wearing headphones with a laptop"
+                width={2752}
+                height={1536}
+                fetchPriority="high"
+                className="w-full aspect-[16/10] lg:aspect-[16/10] object-cover object-[center_22%] block"
+              />
+            </figure>
+          </div>
         </div>
       </div>
     </section>

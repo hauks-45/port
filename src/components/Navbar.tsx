@@ -1,99 +1,150 @@
-import { useState, useEffect } from "react";
-import { motion } from "motion/react";
+import { useState, useEffect, useRef } from "react";
+import { Menu, X } from "lucide-react";
+
+const navItems = [
+  { id: "work", label: "Work" },
+  { id: "about", label: "About" },
+  { id: "contact", label: "Contact" },
+];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-
-  const [activeTab, setActiveTab] = useState("Home");
+  const [activeSection, setActiveSection] = useState<string>("");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const toggleBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 100);
-      
-      // Simple section detection for active tab
-      const workSection = document.getElementById("work");
-      if (workSection) {
-        const rect = workSection.getBoundingClientRect();
-        if (rect.top <= 100 && rect.bottom >= 100) {
-          setActiveTab("Work");
-        } else if (window.scrollY < 100) {
-          setActiveTab("Home");
+    const sections = navItems
+      .map((item) => document.getElementById(item.id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
         }
-      }
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+      },
+      { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
   }, []);
 
-  const navLinks = ["Home", "Work", "Resume"];
+  useEffect(() => {
+    if (!mobileOpen) return;
 
-  const handleNavClick = (link: string) => {
-    setActiveTab(link);
-    if (link === "Home") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (link === "Work") {
-      document.getElementById("work")?.scrollIntoView({ behavior: "smooth" });
-    } else if (link === "Resume") {
-      // Placeholder for resume action, e.g. open PDF
-      window.open("/resume.pdf", "_blank");
-    }
-  };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        toggleBtnRef.current?.focus();
+      }
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileOpen]);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 flex justify-center pt-4 md:pt-6 px-4">
-      <div 
-        className={`inline-flex items-center rounded-full backdrop-blur-md border border-white/10 bg-surface px-2 py-2 transition-all duration-300 ${
-          scrolled ? "shadow-md shadow-black/40 scale-95" : ""
-        }`}
-      >
-        {/* Logo */}
-        <div 
-          onClick={() => handleNavClick("Home")}
-          className="group relative w-9 h-9 flex items-center justify-center rounded-full overflow-hidden transition-transform hover:scale-110 cursor-pointer"
+    <header className="fixed top-0 left-0 right-0 z-40 h-16 md:h-[72px] bg-[var(--bg)] border-b border-[var(--border)]">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+
+      <div className="max-w-[1200px] h-full mx-auto px-6 md:px-10 flex items-center justify-between gap-6">
+        <a
+          href="#top"
+          onClick={() => {
+            setActiveSection("");
+            setMobileOpen(false);
+          }}
+          className="text-[15px] font-semibold tracking-[-0.02em] text-[var(--ink)] hover:text-[var(--accent)] transition-colors duration-150"
         >
-          <div className="absolute inset-0 accent-gradient animate-gradient-shift group-hover:animate-[gradient-shift_3s_linear_infinite_reverse]" />
-          <div className="absolute inset-[2px] bg-bg rounded-full flex items-center justify-center overflow-hidden">
-            <img 
-              src="/profile.jpg" 
-              alt="Edwin Alex Profile" 
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
+          Edwin Alex
+        </a>
 
-        <div className="hidden md:block w-px h-5 bg-stroke mx-2" />
+        <nav aria-label="Primary" className="hidden sm:flex items-center gap-8">
+          {navItems.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                aria-current={isActive ? "location" : undefined}
+                className={`relative py-2 text-sm font-medium transition-colors duration-150 ${
+                  isActive
+                    ? "text-[var(--ink)]"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                }`}
+              >
+                {item.label}
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 right-0 -bottom-0.5 h-[2px] bg-[var(--accent)]"
+                  />
+                )}
+              </a>
+            );
+          })}
+        </nav>
 
-        {/* Nav Links */}
-        <div className="flex items-center gap-1">
-          {navLinks.map((link) => (
-            <button
-              key={link}
-              onClick={() => handleNavClick(link)}
-              className={`text-xs sm:text-sm rounded-full px-3 sm:px-4 py-1.5 sm:py-2 transition-colors ${
-                activeTab === link 
-                  ? "text-text-primary bg-stroke/50" 
-                  : "text-muted hover:text-text-primary hover:bg-stroke/50"
-              }`}
-            >
-              {link}
-            </button>
-          ))}
-        </div>
-
-        <div className="w-px h-5 bg-stroke mx-2" />
-
-        {/* Say Hi Button */}
-        <button 
-          onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" })}
-          className="group relative text-xs sm:text-sm rounded-full px-3 sm:px-4 py-1.5 sm:py-2 text-text-primary overflow-hidden"
+        <button
+          ref={toggleBtnRef}
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav-sheet"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          className="sm:hidden w-11 h-11 -mr-2 inline-flex items-center justify-center rounded-[6px] text-[var(--ink)] hover:bg-[var(--surface)] transition-colors duration-150 btn-press"
         >
-          <span className="relative z-10 flex items-center gap-1">
-            Say hi <span className="text-[10px]">↗</span>
-          </span>
-          <div className="absolute inset-0 accent-gradient opacity-0 group-hover:opacity-100 transition-opacity -z-10" />
-          <div className="absolute inset-[1px] bg-surface rounded-full -z-10" />
+          {mobileOpen ? (
+            <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+          ) : (
+            <Menu className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+          )}
         </button>
       </div>
-    </nav>
+
+      {mobileOpen && (
+        <div
+          id="mobile-nav-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+          className="sm:hidden fixed inset-x-0 top-16 bottom-0 z-50 bg-[var(--bg)] border-t border-[var(--border)] px-6 py-8 flex flex-col justify-between"
+        >
+          <nav aria-label="Mobile" className="flex flex-col border-t border-[var(--border)]">
+            {navItems.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={() => setMobileOpen(false)}
+                className="min-h-[56px] flex items-center justify-between border-b border-[var(--border)] text-lg font-medium text-[var(--ink)]"
+              >
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </nav>
+
+          <div className="pt-6 border-t border-[var(--border)]">
+            <a
+              href="mailto:hello@edwinalex.com"
+              onClick={() => setMobileOpen(false)}
+              className="w-full min-h-[48px] inline-flex items-center justify-center rounded-[6px] bg-[var(--accent)] text-[var(--on-accent)] text-[15px] font-medium btn-press"
+            >
+              Email hello@edwinalex.com
+            </a>
+          </div>
+        </div>
+      )}
+    </header>
   );
 }

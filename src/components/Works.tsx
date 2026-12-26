@@ -1,125 +1,175 @@
-import { motion } from "motion/react";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { projects, type Project } from "../data/projects";
 
-const projects = [
-  {
-    title: "KSRTC",
-    category: "Transport / Booking",
-    description: "KSRTC — Bus Booking & Schedule",
-    image: "/ksrtc.png",
-    span: "md:col-span-5 md:row-span-2",
-    aspect: "aspect-[3/4] md:aspect-auto md:h-full",
-  },
-  {
-    title: "Zerofit",
-    category: "E-Commerce / Clothing",
-    description: "Zerofit — Pure Performance Apparel",
-    image: "/zerofit.png",
-    span: "md:col-span-7",
-    aspect: "aspect-[16/9]",
-  },
-  {
-    title: "HobartRRJ",
-    category: "Music / Artist",
-    description: "HobartRRJ — Latest Single Release",
-    image: "/hobart.png",
-    span: "md:col-span-7",
-    aspect: "aspect-[16/9]",
-  },
-  {
-    title: "Inkspresso",
-    category: "Printing / B2B",
-    description: "Inkspresso — Quality Printing Services",
-    image: "/inkspresso.png",
-    span: "md:col-span-12",
-    aspect: "aspect-[16/6] lg:aspect-[21/7]",
-  },
-];
+interface WorksProps {
+  onSelectProject: (project: Project, triggerEl: HTMLButtonElement) => void;
+}
 
-export default function Works() {
+export default function Works({ onSelectProject }: WorksProps) {
+  const [ksrtc, zerofit, hobart, inkspresso] = projects;
+
   return (
-    <section id="work" className="bg-bg py-12 md:py-24">
-      <div className="max-w-[1200px] mx-auto px-6 md:px-10 lg:px-16">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: [0.25, 0.1, 0.25, 1] }}
-          viewport={{ once: true, margin: "-100px" }}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16"
-        >
-          <div className="max-w-xl">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-8 h-px bg-stroke" />
-              <span className="text-xs text-muted uppercase tracking-[0.3em]">Selected Work</span>
+    <section id="work" className="py-20 md:py-28 border-t border-[var(--border)]">
+      <div className="max-w-[1200px] mx-auto px-6 md:px-10">
+        <div className="max-w-[52ch]">
+          <h2 className="text-[1.875rem] md:text-[2.75rem] font-medium tracking-[-0.025em] leading-[1.08] text-[var(--ink)]">
+            Selected work
+          </h2>
+          <p className="mt-3 text-base md:text-[1.0625rem] text-[var(--ink-muted)] leading-[1.6]">
+            Four web and mobile interface projects. Select any piece to inspect
+            the full screen and design notes.
+          </p>
+        </div>
+
+        <div className="mt-12 space-y-8">
+          {/* Lead showcase: KSRTC portrait mobile interface */}
+          <button
+            type="button"
+            onClick={(e) => onSelectProject(ksrtc, e.currentTarget)}
+            className="project-card w-full text-left rounded-[6px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 btn-press cursor-pointer"
+          >
+            <div className="lg:col-span-6 bg-[#0F0F11] border-b lg:border-b-0 lg:border-r border-[var(--border)] p-8 md:p-12 flex items-center justify-center">
+              <div className="h-[380px] sm:h-[440px] flex items-center justify-center overflow-hidden rounded-[6px] border border-[var(--border)]">
+                <img
+                  src={ksrtc.image}
+                  alt={ksrtc.alt}
+                  width={ksrtc.width}
+                  height={ksrtc.height}
+                  className="h-full w-auto object-contain project-card-media block"
+                />
+              </div>
             </div>
-            <h2 className="text-4xl md:text-6xl font-body text-text-primary mb-6 text-balance">
-              Featured <span className="font-display italic">projects</span>
-            </h2>
-            <p className="text-muted text-sm md:text-base leading-relaxed text-balance">
-              A selection of digital experiences built with no-code tools and AI-assisted workflows.
-            </p>
-          </div>
-          
-          <button className="hidden md:inline-flex group relative items-center gap-3 rounded-full pl-6 pr-4 py-3 border border-stroke text-sm text-text-primary hover:border-transparent transition-all">
-            <span className="relative z-10 flex items-center gap-2">
-              View all work <ArrowRight className="w-4 h-4" />
-            </span>
-            <div className="absolute inset-0 accent-gradient opacity-0 group-hover:opacity-100 transition-opacity rounded-full -z-10" />
-            <div className="absolute inset-[1px] bg-bg rounded-full -z-10" />
-          </button>
-        </motion.div>
 
-        {/* Bento Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6">
-          {projects.map((project, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: index * 0.1 }}
-              viewport={{ once: true }}
-              className={`${project.span} group relative bg-surface premium-shadow rounded-3xl overflow-hidden transition-shadow duration-200 ${project.aspect}`}
-            >
-              {/* Background Image */}
-              <img
-                src={project.image}
-                alt={project.title}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 outline outline-1 outline-black/10 -outline-offset-1 dark:outline-white/10"
-              />
-              
-              {/* Halftone Overlay */}
-              <div 
-                className="absolute inset-0 opacity-20 mix-blend-multiply pointer-events-none"
-                style={{ backgroundImage: 'radial-gradient(circle, #000 1px, transparent 1px)', backgroundSize: '4px 4px' }}
-              />
-
-              {/* Hover Overlay */}
-              <div className="absolute inset-0 bg-black/15 opacity-0 group-hover:opacity-100 backdrop-blur-[1.5px] transition-all duration-500 flex flex-col items-center justify-center p-8 text-center translate-y-4 group-hover:translate-y-0">
-                <div className="mb-4 bg-white/10 backdrop-blur-lg border border-white/20 shadow-[0_8px_32px_0_rgba(0,0,0,0.3)] px-6 py-2 rounded-full flex items-center justify-center">
-                  <span className="text-white text-[10px] font-bold uppercase tracking-widest">
-                    View Project
+            <div className="lg:col-span-6 p-6 md:p-10 flex flex-col justify-between gap-8">
+              <div>
+                <div className="flex items-center justify-between gap-4 text-[13px] font-medium text-[var(--ink-muted)]">
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span>{ksrtc.sector}</span>
+                    <span className="text-[var(--ink-subtle)]">{ksrtc.scope}</span>
                   </span>
+                  <span className="tabular-nums">{ksrtc.format}</span>
                 </div>
-                <h3 className="text-2xl md:text-3xl font-display italic text-white mb-2 shadow-black/50 drop-shadow-lg text-balance">
-                  {project.title}
+
+                <h3 className="mt-4 text-2xl md:text-3xl font-medium tracking-[-0.02em] text-[var(--ink)]">
+                  {ksrtc.title}
                 </h3>
-                <p className="text-white/90 text-sm max-w-[200px] shadow-black/50 drop-shadow-md">
-                  {project.description}
+
+                <p className="mt-3 text-base text-[var(--ink-muted)] leading-[1.6] max-w-[44ch]">
+                  {ksrtc.summary}
                 </p>
+
+                <ul className="mt-6 space-y-2.5 border-t border-[var(--border)] pt-5 text-sm text-[var(--ink-muted)]">
+                  {ksrtc.notes.map((note, idx) => (
+                    <li key={idx} className="leading-[1.55]">
+                      {note}
+                    </li>
+                  ))}
+                </ul>
               </div>
 
-              {/* Static Label (Mobile) */}
-              <div className="absolute bottom-6 left-6 md:hidden">
-                <div className="bg-bg/80 backdrop-blur-md border border-white/10 px-4 py-2 rounded-full">
-                  <span className="text-text-primary text-xs font-medium">
-                    {project.title}
-                  </span>
-                </div>
+              <div className="inline-flex items-center gap-2 text-sm font-medium text-[var(--accent)]">
+                <span>Inspect screen</span>
+                <ArrowUpRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               </div>
-            </motion.div>
-          ))}
+            </div>
+          </button>
+
+          {/* Landscape web pair: Zerofit & HobartRRJ */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {[zerofit, hobart].map((project) => (
+              <button
+                key={project.id}
+                type="button"
+                onClick={(e) => onSelectProject(project, e.currentTarget)}
+                className="project-card w-full text-left rounded-[6px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden flex flex-col btn-press cursor-pointer"
+              >
+                <div className="bg-[#0F0F11] border-b border-[var(--border)] overflow-hidden aspect-[16/10]">
+                  <img
+                    src={project.image}
+                    alt={project.alt}
+                    width={project.width}
+                    height={project.height}
+                    className="w-full h-full object-cover object-top project-card-media block"
+                  />
+                </div>
+
+                <div className="p-6 md:p-7 flex-1 flex flex-col justify-between gap-6">
+                  <div>
+                    <div className="flex items-center justify-between gap-4 text-[13px] font-medium text-[var(--ink-muted)]">
+                      <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span>{project.sector}</span>
+                        <span className="text-[var(--ink-subtle)]">{project.scope}</span>
+                      </span>
+                      <span className="tabular-nums">{project.format}</span>
+                    </div>
+
+                    <h3 className="mt-3 text-xl md:text-2xl font-medium tracking-[-0.015em] text-[var(--ink)]">
+                      {project.title}
+                    </h3>
+
+                    <p className="mt-2 text-[15px] text-[var(--ink-muted)] leading-[1.6]">
+                      {project.summary}
+                    </p>
+                  </div>
+
+                  <div className="inline-flex items-center gap-2 text-sm font-medium text-[var(--accent)]">
+                    <span>Inspect screen</span>
+                    <ArrowUpRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* Closing wide showcase: Inkspresso */}
+          <button
+            type="button"
+            onClick={(e) => onSelectProject(inkspresso, e.currentTarget)}
+            className="project-card w-full text-left rounded-[6px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 btn-press cursor-pointer"
+          >
+            <div className="lg:col-span-5 p-6 md:p-10 flex flex-col justify-between gap-8 order-2 lg:order-1">
+              <div>
+                <div className="flex items-center justify-between gap-4 text-[13px] font-medium text-[var(--ink-muted)]">
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span>{inkspresso.sector}</span>
+                    <span className="text-[var(--ink-subtle)]">{inkspresso.scope}</span>
+                  </span>
+                  <span className="tabular-nums">{inkspresso.format}</span>
+                </div>
+
+                <h3 className="mt-4 text-2xl md:text-3xl font-medium tracking-[-0.02em] text-[var(--ink)]">
+                  {inkspresso.title}
+                </h3>
+
+                <p className="mt-3 text-base text-[var(--ink-muted)] leading-[1.6] max-w-[40ch]">
+                  {inkspresso.summary}
+                </p>
+
+                <ul className="mt-6 space-y-2.5 border-t border-[var(--border)] pt-5 text-sm text-[var(--ink-muted)]">
+                  {inkspresso.notes.map((note, idx) => (
+                    <li key={idx} className="leading-[1.55]">
+                      {note}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="inline-flex items-center gap-2 text-sm font-medium text-[var(--accent)]">
+                <span>Inspect screen</span>
+                <ArrowUpRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 bg-[#0F0F11] border-b lg:border-b-0 lg:border-l border-[var(--border)] overflow-hidden aspect-[16/10] lg:aspect-auto order-1 lg:order-2">
+              <img
+                src={inkspresso.image}
+                alt={inkspresso.alt}
+                width={inkspresso.width}
+                height={inkspresso.height}
+                className="w-full h-full object-cover object-center project-card-media block"
+              />
+            </div>
+          </button>
         </div>
       </div>
     </section>

@@ -1,47 +1,56 @@
-import { useState, useEffect } from "react";
-import { AnimatePresence } from "motion/react";
-import LoadingScreen from "./components/LoadingScreen";
+import { useState, useRef, useCallback } from "react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Works from "./components/Works";
-import Journal from "./components/Journal";
-import Process from "./components/Process";
-import Stats from "./components/Stats";
-import FAQ from "./components/FAQ";
+import About from "./components/About";
 import Footer from "./components/Footer";
+import CaseStudyDrawer from "./components/CaseStudyDrawer";
+import { projects, type Project } from "./data/projects";
 
 export default function App() {
-  const [isLoading, setIsLoading] = useState(true);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
 
-  useEffect(() => {
-    // Prevent scrolling when loading
-    if (isLoading) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-  }, [isLoading]);
+  const handleSelectProject = useCallback(
+    (project: Project, triggerEl: HTMLButtonElement) => {
+      lastTriggerRef.current = triggerEl;
+      setSelectedProject(project);
+    },
+    []
+  );
+
+  const handleCloseDrawer = useCallback(() => {
+    setSelectedProject(null);
+    requestAnimationFrame(() => {
+      lastTriggerRef.current?.focus();
+    });
+  }, []);
+
+  const handleStepProject = useCallback(
+    (direction: -1 | 1) => {
+      if (!selectedProject) return;
+      const currentIdx = projects.findIndex((p) => p.id === selectedProject.id);
+      if (currentIdx === -1) return;
+      const nextIdx = (currentIdx + direction + projects.length) % projects.length;
+      setSelectedProject(projects[nextIdx]);
+    },
+    [selectedProject]
+  );
 
   return (
-    <main className="relative bg-bg min-h-screen">
-      <AnimatePresence mode="wait">
-        {isLoading && (
-          <LoadingScreen key="loader" onComplete={() => setIsLoading(false)} />
-        )}
-      </AnimatePresence>
-
-      {!isLoading && (
-        <div className="fade-in">
-          <Navbar />
-          <Hero />
-          <Works />
-          <Journal />
-          <Process />
-          <Stats />
-          <FAQ />
-          <Footer />
-        </div>
-      )}
-    </main>
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <Navbar />
+      <main id="main-content">
+        <Hero />
+        <Works onSelectProject={handleSelectProject} />
+        <About />
+      </main>
+      <Footer />
+      <CaseStudyDrawer
+        project={selectedProject}
+        onClose={handleCloseDrawer}
+        onStep={handleStepProject}
+      />
+    </div>
   );
 }

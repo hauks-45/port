@@ -1,105 +1,89 @@
-import { useEffect, useRef } from "react";
-import Hls from "hls.js";
-import gsap from "gsap";
-import { ArrowUpRight } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Check, Copy, Mail } from "lucide-react";
+
+const CONTACT_EMAIL = "hello@edwinalex.com";
 
 export default function Footer() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const marqueeRef = useRef<HTMLDivElement>(null);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
+    if (copyState === "idle") return;
+    const timer = window.setTimeout(() => setCopyState("idle"), 2500);
+    return () => window.clearTimeout(timer);
+  }, [copyState]);
 
-    const hlsUrl = "https://stream.mux.com/Aa02T7oM1wH5Mk5EEVDYhbZ1ChcdhRsS2m1NYyx4Ua1g.m3u8";
-
-    if (Hls.isSupported()) {
-      const hls = new Hls();
-      hls.loadSource(hlsUrl);
-      hls.attachMedia(video);
-    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = hlsUrl;
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopyState("copied");
+    } catch {
+      setCopyState("failed");
     }
-
-    // Marquee Animation
-    gsap.to(marqueeRef.current, {
-      xPercent: -50,
-      duration: 40,
-      ease: "none",
-      repeat: -1,
-    });
-  }, []);
-
-  const socials = ["Twitter", "LinkedIn", "Dribbble", "GitHub"];
+  };
 
   return (
-    <footer className="relative bg-bg pt-16 md:pt-32 pb-8 md:pb-12 overflow-hidden">
-      {/* Background Video (Flipped) */}
-      <div className="absolute inset-0 z-0 scale-y-[-1]">
-        <video
-          ref={videoRef}
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="absolute top-1/2 left-1/2 min-w-full min-h-full object-cover -translate-x-1/2 -translate-y-1/2"
-        />
-        <div className="absolute inset-0 bg-black/60" />
-        <div className="absolute top-0 left-0 right-0 h-48 bg-gradient-to-b from-bg to-transparent" />
-      </div>
-
-      <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10 lg:px-16 flex flex-col items-center text-center">
-        {/* Marquee */}
-        <div className="w-full overflow-hidden mb-24 md:mb-32">
-          <div ref={marqueeRef} className="whitespace-nowrap flex">
-            {[...Array(10)].map((_, i) => (
-              <span key={i} className="text-6xl md:text-9xl font-display italic text-text-primary/10 tracking-tighter mx-8">
-                BUILDING THE FUTURE • 
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="max-w-2xl mb-24 md:mb-32">
-          <h2 className="text-4xl md:text-7xl font-body text-text-primary mb-12 text-balance">
-            Let's build the <span className="font-display italic">future</span> of the web.
+    <footer
+      id="contact"
+      className="pt-20 pb-12 md:pt-28 md:pb-14 border-t border-[var(--border)] bg-[var(--bg)]"
+    >
+      <div className="max-w-[1200px] mx-auto px-6 md:px-10">
+        <div className="max-w-[54ch]">
+          <h2 className="text-[1.875rem] md:text-[2.75rem] font-medium tracking-[-0.025em] leading-[1.08] text-[var(--ink)]">
+            Work together
           </h2>
-          
-          <a 
-            href="mailto:hello@edwinalex.com"
-            className="group relative inline-flex items-center gap-4 rounded-full px-10 py-5 bg-text-primary text-bg text-lg md:text-xl font-medium transition-all hover:scale-105 hover:bg-bg hover:text-text-primary"
-          >
-            <span className="relative z-10">hello@edwinalex.com</span>
-            <div className="absolute inset-0 accent-gradient opacity-0 group-hover:opacity-100 transition-opacity rounded-full -z-10" />
-            <div className="absolute inset-[2px] bg-bg rounded-full -z-10" />
-          </a>
+          <p className="mt-4 text-base md:text-[1.0625rem] text-[var(--ink-muted)] leading-[1.6]">
+            Send a brief note with your project scope and timeline to start a
+            conversation.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="min-h-[44px] px-5 rounded-[6px] bg-[var(--accent)] text-[var(--on-accent)] text-[15px] font-medium inline-flex items-center gap-2 hover:brightness-105 btn-press"
+            >
+              <Mail className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+              <span>Email {CONTACT_EMAIL}</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className="min-h-[44px] px-5 rounded-[6px] border border-[var(--border-strong)] bg-transparent text-[var(--ink)] text-[15px] font-medium inline-flex items-center gap-2 hover:bg-[var(--surface)] btn-press cursor-pointer"
+            >
+              {copyState === "copied" ? (
+                <>
+                  <Check className="w-4 h-4 text-[var(--accent)]" strokeWidth={2} aria-hidden="true" />
+                  <span>Copied email</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Copy email</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          <p role="status" aria-live="polite" className="mt-3 text-[13px] text-[var(--ink-muted)] min-h-[20px]">
+            {copyState === "copied" && `${CONTACT_EMAIL} copied to clipboard.`}
+            {copyState === "failed" && `Copy failed. Use ${CONTACT_EMAIL} directly.`}
+          </p>
         </div>
 
-        {/* Footer Bar */}
-        <div className="w-full flex flex-col md:flex-row items-center justify-between gap-8 pt-12 border-t border-stroke">
-          <div className="flex items-center gap-6">
-            {socials.map((social) => (
-              <a 
-                key={social} 
-                href="#" 
-                className="text-xs text-muted uppercase tracking-widest hover:text-text-primary transition-colors"
-              >
-                {social}
-              </a>
-            ))}
-          </div>
+        <div className="mt-20 pt-8 border-t border-[var(--border)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-[var(--ink-muted)]">
+          <p>© 2026 Edwin Alex, Dubai, UAE</p>
 
-          <div className="flex items-center gap-3">
-            <div className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-            </div>
-            <span className="text-xs text-muted uppercase tracking-widest">Available in Dubai, UAE</span>
-          </div>
-
-          <div className="text-[10px] text-muted/50 uppercase tracking-widest">
-            © 2026 EDWIN ALEX. ALL RIGHTS RESERVED.
-          </div>
+          <nav aria-label="Footer" className="flex items-center gap-6">
+            <a href="#top" className="hover:text-[var(--ink)] transition-colors duration-150">
+              Top
+            </a>
+            <a href="#work" className="hover:text-[var(--ink)] transition-colors duration-150">
+              Work
+            </a>
+            <a href="#about" className="hover:text-[var(--ink)] transition-colors duration-150">
+              About
+            </a>
+          </nav>
         </div>
       </div>
     </footer>
